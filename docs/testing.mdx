@@ -1,0 +1,27 @@
+---
+title: Testing
+description: Real messages between a real server and client, and the client's argument checks.
+---
+
+```bash
+make test
+```
+
+`tests/messages.sh` sends eight kinds of message three times each and checks bad PIDs.
+`tests/run.sh` starts `./server`, sends messages with `./client`, and compares what the server
+printed:
+
+| What | Cases |
+|------|-------|
+| Messages | short, a pangram, UTF-8 (`héllo ✓ ünïcödé`), tabs, symbols, 1,000 characters, empty |
+| Order | 20 messages in a row arrive complete and in order |
+| Arguments | none, one, a non-number, `-`: usage and exit 1 |
+| PIDs | a missing process: error and exit 1; `0` and `-1`: refused |
+| Server | still running at the end |
+
+The `0` and `-1` cases run inside a private PID namespace (`unshare`). If the client wrongly
+accepted them, `kill(0)` or `kill(-1)` could only reach the sandbox, not the machine running
+the tests.
+
+The browser tests (`make e2e`) check the TypeScript port of the protocol: every message
+arrives with acknowledgements, and without them lost bits corrupt it.

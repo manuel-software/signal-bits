@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>minitalk visualiser</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M3 5l3 3-3 3%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Cpath d=%22M8 11h5%22 stroke=%22%23f2f2f0%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="Send text between two processes using only two Unix signals, one bit at a time. Watch each SIGUSR1 and SIGUSR2 cross the wire and the server rebuild every byte.">
+<link rel="canonical" href="__SITE_URL__/demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="minitalk · manuel.software">
+<meta property="og:url" content="__SITE_URL__/demo/">
+<meta property="og:title" content="minitalk visualiser">
+<meta property="og:description" content="Text over two Unix signals, one bit at a time. Watch the client and server talk.">
+<meta property="og:image" content="__SITE_URL__/demo/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="minitalk visualiser: a message travelling from client to server as SIGUSR1 and SIGUSR2 signals">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="minitalk visualiser">
+<meta name="twitter:description" content="Text over two Unix signals, one bit at a time.">
+<meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<meta name="claude:search" content="A visualiser of a client and server exchanging text with SIGUSR1 and SIGUSR2: bits on the wire, the server register, the printed lines, and what happens without acknowledgements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e; --ok: #1b7a3a;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --ok: #6fd38f; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); font-variant-ligatures: none; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; } .mark .path { color: var(--muted-fg); font-weight: 400; }
+  nav.top { display: flex; gap: 6px; margin-left: auto; }
+  button, .btn { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  button:hover, .btn:hover { border-color: var(--fg); } button:disabled { opacity: .5; cursor: default; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 16px; }
+  h1 { font: 600 clamp(24px, 6vw, 36px)/1.1 var(--mono); letter-spacing: -0.02em; margin: 4px 0 0; }
+  .lead { color: var(--muted-fg); margin: 0; max-width: 62ch; }
+  form#send { display: grid; gap: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .row label { font: 12px var(--mono); color: var(--muted-fg); display: flex; gap: 8px; align-items: center; }
+  #msg { width: 100%; font: 16px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+  #msg:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  #speed { width: 120px; accent-color: var(--accent); } #ack { accent-color: var(--accent); width: 18px; height: 18px; }
+  .stage { display: grid; gap: 12px; }
+  .card { border: 1px solid var(--border); border-radius: 6px; padding: 12px; background: var(--muted); min-width: 0; }
+  .card h2 { font: 600 13px var(--mono); margin: 0 0 8px; display: flex; justify-content: space-between; } .card h2 span { color: var(--muted-fg); font-weight: 400; }
+  .bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 6px; }
+  .bit { height: 36px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 4px; font: 600 14px var(--mono); background: var(--bg); }
+  .bit.done { border-color: var(--accent); } .bit.now { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .k { font: 12px var(--mono); color: var(--muted-fg); }
+  .wire { position: relative; height: 40px; border-top: 2px dashed var(--border); margin: 18px 12% 0; }
+  .sig { position: absolute; top: -14px; transform: translateX(-50%); font: 600 11px var(--mono); padding: 4px 8px; border-radius: 999px; white-space: nowrap; color: var(--bg); background: var(--faint); }
+  .sig.one { background: var(--accent); } .sig.lost { background: var(--err); }
+  .sig.ack { top: 14px; background: transparent; color: var(--ok); border: 1px solid var(--ok); font-weight: 500; }
+  .out { font: 14px/1.6 var(--mono); min-height: 84px; max-height: 180px; overflow: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 8px; white-space: pre-wrap; word-break: break-word; margin-top: 8px; }
+  .out .line::before { content: "› "; color: var(--faint); } [data-partial] { color: var(--accent); }
+  [data-stat] { font: 500 13px var(--mono); margin: 0; } [data-stat][data-done="true"] { color: var(--ok); }
+  .legend { font: 12px var(--mono); color: var(--muted-fg); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
+  .legend b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
+  footer a { color: inherit; }
+  @media (min-width: 860px) { .stage { grid-template-columns: 1fr 180px 1fr; align-items: start; } .wire { margin: 70px 0 0; } }
+  /* iOS zooms into any focused field under 16px and the page stays zoomed: keep fields at 16px on touch screens. */
+  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"><b>~/&gt;</b> minitalk <span class="path">~/visualiser</span></span>
+  <nav class="top"><button data-share title="Copy a link to this message">Share</button><a class="btn" href="../">Docs</a></nav>
+</header>
+<main>
+  <div><h1>Text over two signals</h1>
+  <p class="lead">The client turns each byte into 8 signals: SIGUSR1 for 0, SIGUSR2 for 1. The server shifts each bit into a register, answers every bit, and prints the line when a NUL byte arrives.</p></div>
+  <form id="send">
+    <input id="msg" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Message">
+    <div class="row">
+      <button type="submit" data-send>Send</button>
+      <button type="button" data-skip>Skip to end</button>
+      <label><input id="ack" type="checkbox" checked> wait for acknowledgement</label>
+      <label>speed <input id="speed" type="range" min="0" max="12" value="7"></label>
+    </div>
+  </form>
+  <div class="stage">
+    <section class="card" aria-label="Client"><h2>./client <span>PID 3141</span></h2><div class="bits" data-client-bits></div><div class="k" data-client-byte></div></section>
+    <div><div class="wire" data-wire aria-hidden="true"></div><div class="legend"><span><b style="background:var(--faint)"></b>SIGUSR1 = 0</span><span><b style="background:var(--accent)"></b>SIGUSR2 = 1</span><span><b style="background:var(--err)"></b>lost</span><span><b style="border:1px solid var(--ok)"></b>ack</span></div></div>
+    <section class="card" aria-label="Server"><h2>./server <span>PID 3142</span></h2><div class="bits" data-server-bits></div><div class="k" data-server-byte></div>
+      <div class="out" data-out aria-live="polite"><span data-partial></span></div></section>
+  </div>
+  <p data-stat>0 signals sent</p>
+</main>
+<footer><span>A TypeScript port of the C client and server protocol</span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/minitalk">source</a></span></footer>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

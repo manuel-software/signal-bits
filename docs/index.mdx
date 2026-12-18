@@ -1,0 +1,46 @@
+---
+title: Text over two signals
+description: A client and a server that exchange text using only SIGUSR1 and SIGUSR2, one bit at a time.
+---
+
+<Hero
+  label="minitalk"
+  title={<>Text over<br />two signals.</>}
+  lead="Two processes, no sockets, no pipes, no files: the client sends a message to the server using only the two user signals Unix gives every process. SIGUSR1 means 0, SIGUSR2 means 1, and eight of them make a byte."
+  image="assets/visualiser.png"
+  imageAlt="The browser visualiser: the client's bits crossing to the server, which rebuilds each byte"
+  demo="demo/"
+  github="https://github.com/mlrcbsousa/minitalk"
+/>
+
+<Spec items={[["language", "C"], ["programs", "server, client"], ["transport", "SIGUSR1 / SIGUSR2"], ["text", "any bytes, UTF-8 included"]]} />
+
+## Quick start
+
+```bash
+git clone https://github.com/mlrcbsousa/minitalk.git && cd minitalk
+make
+./server                       # prints its PID, then waits
+./client 3142 "hello, signals" # in another terminal, with that PID
+```
+
+The server prints `hello, signals`. Or [watch the bits travel in the browser](demo/).
+
+## What's inside
+
+<Cards>
+  <Card title="Usage" href="./usage">
+    Running the server and the client, arguments and errors.
+  </Card>
+  <Card title="The protocol" href="./protocol">
+    How a byte becomes eight signals, how the server rebuilds it, and why signals get lost.
+  </Card>
+  <Card title="Testing" href="./testing">
+    Real messages between real processes, long and Unicode ones included.
+  </Card>
+  <Card title="Visualiser" href="./web">
+    The protocol in the browser, with and without acknowledgements.
+  </Card>
+</Cards>
+
+Personal learning project.

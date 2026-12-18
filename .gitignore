@@ -54,3 +54,6 @@ client
 server
 mlx/.DS_Store
 .DS_Store
+.vscode/
+site/
+.serve/

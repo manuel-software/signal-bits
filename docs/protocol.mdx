@@ -1,0 +1,52 @@
+---
+title: The protocol
+description: How minitalk turns text into SIGUSR1 and SIGUSR2, and how the server rebuilds it.
+---
+
+Two processes can only knock on each other's door with signals: two kinds of knock, and no
+message attached. minitalk uses the two knocks as binary digits.
+
+## Client: a byte becomes eight signals
+
+For each byte of the message, most significant bit first, the client calls
+`kill(pid, SIGUSR2)` for a 1 and `kill(pid, SIGUSR1)` for a 0, then waits for the server's
+answer before the next bit. A NUL byte (eight SIGUSR1) ends the message.
+
+| char | byte | signals |
+|------|------|---------|
+| `h` | `01101000` | USR1 USR2 USR2 USR1 USR2 USR1 USR1 USR1 |
+| `é` (UTF-8) | `11000011 10101001` | sixteen signals, two bytes |
+
+## Server: shift, count, print
+
+The signal handler only records which signal arrived and who sent it (`si_pid`, from
+`SA_SIGINFO`). `main` keeps both signals blocked except inside `sigsuspend`, so it handles one
+bit at a time and then answers. `receive_bit` keeps the bits received, the byte being built
+(`c`) and the line so far:
+
+```c
+c = (c << 1) | bit;   // make room, add the new bit
+if (++bits < 8)
+    return (FALSE);   // byte not complete yet
+bits = 0;
+if (c)                // a character: append it
+    string = extend_string(string, c);
+else                  // NUL: the message is complete
+    print the line and reset;
+```
+
+A bit from a different PID starts a new message, so a client that died halfway can't
+corrupt the next one.
+
+## Why every bit is acknowledged
+
+The kernel doesn't queue ordinary signals. If two SIGUSR1 arrive before the server handles the
+first, the server sees **one**, and every later byte shifts by a bit and turns to garbage.
+The first version slept 50 µs between signals and hoped. On a busy machine that lost
+whole messages: the tests caught it in CI-like conditions.
+
+So the server answers every bit: SIGUSR1 back to the sender, or SIGUSR2 after the final NUL.
+The client sends the next bit only after the answer, and gives up after 5 seconds
+(`Error: server did not answer!`). Each knock is answered before the next, so nothing can
+merge. Turn **wait for acknowledgement** off in the [visualiser](demo/) to see what used to
+happen.
