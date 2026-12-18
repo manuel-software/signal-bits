@@ -13,7 +13,9 @@
 #ifndef MINITALK_H
 # define MINITALK_H
 
-# define INTERVAL 50
+/* The server acknowledges every bit; the client gives up after this long */
+# define ACK_TIMEOUT_US 5000000
+# define ACK_POLL_US 10
 
 # include <sys/types.h>
 # include <signal.h>

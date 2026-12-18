@@ -1,0 +1,20 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install norminette
+        run: pip install norminette
+      - name: Build
+        run: make
+      - name: Style
+        run: norminette srcs includes
+      - name: Message tests
+        run: tests/messages.sh

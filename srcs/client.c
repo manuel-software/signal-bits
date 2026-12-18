@@ -12,29 +12,8 @@
 
 #include "minitalk.h"
 
-/*
-#include <sys/time.h>
-#include <stdio.h>
-
-struct timeval start, end;
-
-gettimeofday(&start, NULL);
-printf("Starting of the program, seconds: %ld, micro seconds: %d\n",
-			 start.tv_sec, start.tv_usec);
-
-gettimeofday(&end, NULL);
-printf("Ending of the program, seconds: %ld, micro seconds: %d\n",
-			 end.tv_sec, end.tv_usec);
-
-printf("Total of the program, seconds: %ld, micro seconds: %d\n",
-			 end.tv_sec - start.tv_sec, end.tv_usec - start.tv_usec);
-*/
-
-static void	kill_error(void)
-{
-	ft_putendl_fd("Error while trying to send signal!", STDERR);
-	exit(EXIT_FAILURE);
-}
+/* Signal that acknowledged the last bit: 0 while still waiting */
+static volatile sig_atomic_t	g_ack = 0;
 
 static void	usage(void)
 {
@@ -42,7 +21,7 @@ static void	usage(void)
 	ft_putendl("Usage: ./client <pid> <message>");
 	ft_putendl(NULL);
 	ft_putendl("   - pid    	   Server PID");
-	ft_putendl("            	   int");
+	ft_putendl("            	   positive int");
 	ft_putendl(NULL);
 	ft_putendl("   - message     Message to be sent to Server.");
 	ft_putendl("                 string");
@@ -50,32 +29,73 @@ static void	usage(void)
 	exit(EXIT_FAILURE);
 }
 
-static void	send_char_bits(int pid, char c)
+static void	handle_ack(int signal)
 {
-	int	bit;
+	g_ack = signal;
+}
 
-	bit = 0;
-	while (bit < 8)
+/* Sends one bit, then waits until the server acknowledges it */
+static void	send_bit(pid_t pid, int bit)
+{
+	long	waited;
+
+	g_ack = 0;
+	if (kill(pid, ft_ternary(bit, SIGUSR2, SIGUSR1)) < 0)
 	{
-		if (kill(pid, ft_ternary(c & (128 >> bit++), SIGUSR2, SIGUSR1)) < 0)
-			kill_error();
-		else
-			usleep(INTERVAL);
+		ft_putendl_fd("Error while trying to send signal!", STDERR);
+		exit(EXIT_FAILURE);
 	}
+	waited = 0;
+	while (!g_ack && waited < ACK_TIMEOUT_US)
+	{
+		usleep(ACK_POLL_US);
+		waited += ACK_POLL_US;
+	}
+	if (g_ack)
+		return ;
+	ft_putendl_fd("Error: server did not answer!", STDERR);
+	exit(EXIT_FAILURE);
+}
+
+/* Accepts only 1 to INT_MAX: 0 and negative PIDs signal process groups */
+static pid_t	parse_pid(char *str)
+{
+	long	pid;
+	int		digits;
+
+	pid = 0;
+	digits = 0;
+	while (ft_isdigit(str[digits]) && digits < 11)
+		pid = pid * 10 + str[digits++] - '0';
+	if (!digits || str[digits] || pid <= 0 || pid > INT_MAX)
+		return (0);
+	return ((pid_t)pid);
 }
 
 int	main(int argc, char *argv[])
 {
-	int		pid;
-	char	*str;
+	pid_t		pid;
+	char		*str;
+	int			bit;
+	t_sigaction	sa;
 
-	if (!(argc == 3 && ft_isnumber(argv[1])))
+	pid = 0;
+	if (argc == 3)
+		pid = parse_pid(argv[1]);
+	if (!pid)
 		usage();
+	ft_bzero(&sa, sizeof(sa));
+	sa.sa_handler = handle_ack;
+	sigaction(SIGUSR1, &sa, NULL);
+	sigaction(SIGUSR2, &sa, NULL);
 	str = argv[2];
-	pid = ft_atoi(argv[1]);
-	send_char_bits(pid, 0);
-	while (*str)
-		send_char_bits(pid, *str++);
-	send_char_bits(pid, 0);
+	while (TRUE)
+	{
+		bit = 0;
+		while (bit < 8)
+			send_bit(pid, (unsigned char)*str & (128 >> bit++));
+		if (!*str++)
+			break ;
+	}
 	return (0);
 }
