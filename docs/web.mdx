@@ -1,0 +1,19 @@
+---
+title: Visualiser
+description: Watch minitalk's protocol in the browser, bit by bit.
+---
+
+[Open the visualiser](demo/). Type a message and press **Send**. The client card shows the
+byte being sent and its bits; each signal crosses the wire; the server card shows its
+8-bit register filling up and the text it has rebuilt so far.
+
+<ButtonLink href="demo/">Open the visualiser</ButtonLink>
+
+- **wait for acknowledgement** off: the client no longer waits for the server, and signals
+  that arrive while one of the same kind is still pending are lost (red). Watch the text turn
+  to garbage.
+- **speed** doubles every two steps; **Skip to end** finishes at once.
+- **Share** copies a link with your message.
+
+Browsers have no processes or signals, so this is a TypeScript port of the client and the
+server's handler (`web/src/minitalk.ts`), step for step.

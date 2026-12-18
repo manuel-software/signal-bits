@@ -1,0 +1,25 @@
+---
+title: Usage
+description: Start the server, send it text from the client, and read the errors each one can print.
+---
+
+```bash
+./server
+./client <server pid> "<message>"
+```
+
+- `./server` prints `PID: <pid>` and waits forever. Every message it receives is printed on
+  its own line. Stop it with Ctrl+C.
+- `./client` sends one message, waits for the server to confirm every bit, and exits with 0.
+  An empty message prints an empty line.
+
+## Errors
+
+| Input | Result |
+|-------|--------|
+| wrong number of arguments, or a PID that isn't a positive number | usage on stdout, exit 1 |
+| a PID with no process behind it | `Error while trying to send signal!` on stderr, exit 1 |
+| a server that stops answering | `Error: server did not answer!` after 5 seconds, exit 1 |
+
+A PID of `0` or a negative one is refused on purpose: `kill(0, sig)` signals the client's whole
+process group, and `kill(-1, sig)` every process the user owns.

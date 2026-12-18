@@ -1,0 +1,18 @@
+[
+  {
+    "out": "../docs/assets/og.jpg",
+    "path": "minitalk",
+    "title": ["Text over", "two signals."],
+    "meta": "C · SIGUSR1 and SIGUSR2 · one ack per bit",
+    "image": "../docs/assets/visualiser.png",
+    "position": "20% 50%"
+  },
+  {
+    "out": "../docs/assets/og-demo.jpg",
+    "path": "minitalk/demo",
+    "title": ["Watch a message", "travel bit by bit."],
+    "meta": "minitalk visualiser · client, server, acks",
+    "image": "../docs/assets/visualiser.png",
+    "position": "20% 50%"
+  }
+]
