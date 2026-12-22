@@ -1,4 +1,4 @@
-#include "minitalk.h"
+#include "signal_bits.h"
 
 /* Signal that acknowledged the last bit: 0 while still waiting */
 static volatile sig_atomic_t	g_ack = 0;

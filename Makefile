@@ -7,7 +7,7 @@ OBJ			= ${SRC:.c=.o}
 SRC			= srcs/server.c srcs/client.c
 BIN			= server client
 
-NAME		= minitalk
+NAME		= signal-bits
 
 ${NAME}:	${BIN}
 

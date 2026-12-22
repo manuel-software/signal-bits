@@ -17,7 +17,7 @@ test.afterEach(async ({ page }) => { expect((page as unknown as { errors: string
 
 test("with acknowledgements every message arrives intact, 8 signals per byte", async ({ page }) => {
   const r = await page.evaluate(() => {
-    const mt = (globalThis as unknown as { minitalk: MT }).minitalk;
+    const mt = (globalThis as unknown as { signalBits: MT }).signalBits;
     return ["hello", "", "héllo ✓ ünïcödé", "tabs\tand spaces", "x".repeat(1000)].map((m) => ({ m, ...mt.transmit(m, true) }));
   });
   for (const x of r) {
@@ -28,7 +28,7 @@ test("with acknowledgements every message arrives intact, 8 signals per byte", a
 });
 
 test("without acknowledgements merged signals corrupt the message", async ({ page }) => {
-  const r = await page.evaluate(() => (globalThis as unknown as { minitalk: MT }).minitalk.transmit("The quick brown fox", false, 0.35, 7));
+  const r = await page.evaluate(() => (globalThis as unknown as { signalBits: MT }).signalBits.transmit("The quick brown fox", false, 0.35, 7));
   expect(r.lost).toBeGreaterThan(0);
   expect(r.printed).not.toEqual(["The quick brown fox"]);
 });
