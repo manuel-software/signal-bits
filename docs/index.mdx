@@ -4,13 +4,13 @@ description: A client and a server that exchange text using only SIGUSR1 and SIG
 ---
 
 <Hero
-  label="minitalk"
+  label="signal-bits"
   title={<>Text over<br />two signals.</>}
   lead="Two processes, no sockets, no pipes, no files: the client sends a message to the server using only the two user signals Unix gives every process. SIGUSR1 means 0, SIGUSR2 means 1, and eight of them make a byte."
   image="assets/visualiser.png"
   imageAlt="The browser visualiser: the client's bits crossing to the server, which rebuilds each byte"
   demo="demo/"
-  github="https://github.com/mlrcbsousa/minitalk"
+  github="https://github.com/mlrcbsousa/signal-bits"
 />
 
 <Spec items={[["language", "C"], ["programs", "server, client"], ["transport", "SIGUSR1 / SIGUSR2"], ["text", "any bytes, UTF-8 included"]]} />
@@ -18,7 +18,7 @@ description: A client and a server that exchange text using only SIGUSR1 and SIG
 ## Quick start
 
 ```bash
-git clone https://github.com/mlrcbsousa/minitalk.git && cd minitalk
+git clone https://github.com/mlrcbsousa/signal-bits.git && cd signal-bits
 make
 ./server                       # prints its PID, then waits
 ./client 3142 "hello, signals" # in another terminal, with that PID

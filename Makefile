@@ -1,15 +1,3 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: msousa <msousa@student.42.fr>              +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2021/10/29 15:00:20 by msousa            #+#    #+#              #
-#    Updated: 2021/11/19 16:35:52 by msousa           ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
-
 CFLAGS	= -Wall -Wextra -Werror
 LINKS		= -Llibft -lft
 CC			= gcc
@@ -37,9 +25,6 @@ client:		srcs/client.o
 all:			${NAME}
 
 bonus:		all
-
-style:
-					-norminette $$( find . -type f \( -name "*.c" -or -name "*.h" \) )
 
 clean:
 					${MAKE} clean -C libft

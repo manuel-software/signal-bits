@@ -1,4 +1,4 @@
-// A faithful port of minitalk's protocol. The client sends each byte as 8
+// A faithful port of the C client and server protocol. The client sends each byte as 8
 // signals, most significant bit first: SIGUSR1 for 0, SIGUSR2 for 1, then a NUL
 // byte to end the message. After every bit the server answers (SIGUSR1, or
 // SIGUSR2 after the final NUL) and the client waits for that answer before the

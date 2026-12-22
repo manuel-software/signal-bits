@@ -10,14 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install norminette
-        run: pip install norminette
       - name: libft matches libft.lock (no edits to the vendored copy)
         run: sh libft/sync.sh --check
       - name: Build
         run: make
-      - name: Style
-        run: norminette srcs includes
       - name: Message tests
         run: tests/messages.sh
       - name: Message, order and argument tests (PID -1 and 0 in a PID namespace)
