@@ -1,14 +1,13 @@
 ---
 title: Development
-description: Build, test and document minitalk. Make targets, CI and the docs site.
+description: Build, test and document Signal Bits. Make targets, CI and the docs site.
 ---
 
 | Target | What it does |
 |--------|--------------|
 | `make` | builds `./server` and `./client` (and `libft/libft.a`) |
-| `make libft-sync V=x.y.z` | vendor that [libft](https://mlrcbsousa.github.io/libft/projects/) release into `libft/`; CI fails if the copy drifts from `libft.lock` |
+| `make libft-sync V=x.y.z` | vendor that [c-stdlib](https://mlrcbsousa.github.io/c-stdlib/projects/) release into `libft/`; CI fails if the copy drifts from `libft.lock` |
 | `make test` | `tests/run.sh`: real messages between server and client |
-| `make style` | norminette |
 | `make web` | the browser visualiser in `web/dist/` |
 | `make docs` | the docs site in `site/`, with the visualiser at `/demo/` |
 | `make docs-serve` | docs with live reload on http://localhost:3000 |
@@ -17,7 +16,7 @@ description: Build, test and document minitalk. Make targets, CI and the docs si
 
 ## CI
 
-- `.github/workflows/test.yml`: build, norminette and `make test` on every push and pull request.
+- `.github/workflows/test.yml`: build and `make test` on every push and pull request.
 - `.github/workflows/pages.yml`: build the docs and the visualiser, run Playwright, deploy
   `main` to GitHub Pages, then run Playwright again on the live site and check that it
   serves the deployed commit.

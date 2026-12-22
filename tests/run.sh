@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# minitalk tests: start the server, send messages with the client, compare what
+# Signal Bits tests: start the server, send messages with the client, compare what
 # the server printed. Also checks the client's argument handling.
 #
 #   tests/run.sh

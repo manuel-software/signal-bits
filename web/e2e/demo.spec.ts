@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// The visualiser ports minitalk's protocol to TypeScript. With acknowledgements
+// The visualiser ports the C protocol to TypeScript. With acknowledgements
 // every message must arrive intact; without them, lost bits must corrupt it.
 
 type MT = { transmit(m: string, ack?: boolean, loss?: number, seed?: number): { printed: string[]; signals: number; lost: number }; skip(): void };
