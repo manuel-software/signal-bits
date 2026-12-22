@@ -1,5 +1,5 @@
-#ifndef MINITALK_H
-# define MINITALK_H
+#ifndef SIGNAL_BITS_H
+# define SIGNAL_BITS_H
 
 /* The server acknowledges every bit; the client gives up after this long */
 # define ACK_TIMEOUT_US 5000000

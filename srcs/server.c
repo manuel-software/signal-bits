@@ -1,4 +1,4 @@
-#include "minitalk.h"
+#include "signal_bits.h"
 
 /* Last bit received, as (sender pid << 1) | bit, or 0 when none is pending.
 ** The handler only stores it; main does the work and sends the ack. */

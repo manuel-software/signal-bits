@@ -1,5 +1,5 @@
 // Visualiser: the client's message travels to the server one signal at a time.
-import { deliver, encode, Server, type Pulse } from "./minitalk";
+import { deliver, encode, Server, type Pulse } from "./signalbits";
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const msgIn = $<HTMLInputElement>("#msg"), ackIn = $<HTMLInputElement>("#ack"), speed = $<HTMLInputElement>("#speed");
@@ -108,5 +108,5 @@ function transmit(message: string, ack = true, lossRate = 0.35, seed = 1) {
   for (const p of q) if (!p.lost) srv.handle(p.sig);
   return { printed: srv.printed, signals: q.length, lost: q.filter((p) => p.lost).length };
 }
-(globalThis as { minitalk?: unknown }).minitalk = { encode, transmit, skip: () => $("[data-skip]").click() };
+(globalThis as { signalBits?: unknown }).signalBits = { encode, transmit, skip: () => $("[data-skip]").click() };
 document.body.dataset.ready = "true";
